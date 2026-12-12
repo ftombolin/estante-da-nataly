@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5a9c4"><style>[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style><title>Estante da Nataly</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5a9c4"><style>[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style><title>Estante da Nataly</title><meta name="claude:search" content="Estante de livros pessoal em tons de rosa pastel, com grade de capas, sorteio do próximo livro a ler e estatísticas de gêneros e páginas. Tem uma aba de livros lidos com notas, e um botão para adicionar, editar ou remover livros direto no app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap">
 <style>
@@ -156,6 +156,26 @@ dialog.ficha::backdrop{background:rgba(60,20,40,.35);backdrop-filter:blur(3px)}
 .lidos-hero{background:linear-gradient(135deg,var(--mint),var(--lilac));border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:6px}
 .lidos-hero .big{font-family:var(--serif);font-size:clamp(34px,8vw,52px);line-height:1.05}
 .lidos-hero p{margin:0;color:var(--muted)}
+/* Adicionar / editar livros pelo app */
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:5;background:var(--rose);color:var(--surface);border:0;border-radius:999px;padding:14px 22px;font-weight:700;font-size:16px;box-shadow:0 10px 24px -8px rgba(120,40,80,.55)}
+.fab:hover{transform:translateY(-2px)}
+.btn-add{padding:10px 18px;font-size:15px}
+.sec-head .right{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lidos-hero .btn-main{align-self:flex-start;margin-top:10px}
+.nf .nf-side{display:flex;flex-direction:column;gap:10px}
+.nf-capbtns{display:flex;flex-wrap:wrap;gap:6px}
+.nf-capbtns .btn-soft{font-size:13px;padding:7px 12px}
+.nf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nf-grid .nf-wide{grid-column:1/-1}
+.nf-grid .field input,.nf-grid .field select{font-size:16px;color:var(--ink)}
+.nf-msg{color:var(--muted);font-size:13px;margin:10px 0 0}
+.nf-res .nf-covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:6px}
+.nf-covers button{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:2/3}
+.nf-covers button.on{border-color:var(--rose)}
+.nf-covers img{width:100%;height:100%;object-fit:cover;display:block}
+.nf-del{color:#b3261e}
+.tag.mine{color:var(--rose)}
+@media (max-width:720px){.nf-grid{grid-template-columns:1fr}.nf .nf-side .cover{width:120px;margin:0 auto}.nf-capbtns{justify-content:center}}
 @media (max-width:720px){
   .raffle{grid-template-columns:1fr;padding:20px}
   .stage{order:-1}
@@ -172,7 +192,7 @@ dialog.ficha::backdrop{background:rgba(60,20,40,.35);backdrop-filter:blur(3px)}
   <header>
     <div class="eyebrow">Livros não lidos da minha estante</div>
     <h1>Estante da Nataly</h1>
-    <p class="lede">Sessenta e sete livros esperando a vez <span class="heart">♡</span> sorteie o próximo e vá marcando o que já leu.</p>
+    <p class="lede"><span class="num" id="lede-n">67</span> livros na estante esperando a vez <span class="heart">♡</span> sorteie o próximo e vá marcando o que já leu.</p>
     <div class="acct" id="acct"><button class="btn-soft" id="btn-login">Entrar com Google para sincronizar</button></div>
   </header>
 
@@ -215,7 +235,7 @@ dialog.ficha::backdrop{background:rgba(60,20,40,.35);backdrop-filter:blur(3px)}
   </section>
 
   <section aria-labelledby="h-lista">
-    <div class="sec-head"><h2 id="h-lista">Minha estante</h2><span class="sync" id="sync"></span></div>
+    <div class="sec-head"><h2 id="h-lista">Minha estante</h2><div class="right"><span class="sync" id="sync"></span><button class="btn-main btn-add" data-novo="estante">+ Adicionar livro</button></div></div>
     <div class="listbar">
       <label class="field">Buscar<input id="q" type="search" placeholder="Título ou autor"></label>
       <label class="field">Gênero<select id="l-genero"></select></label>
@@ -237,6 +257,7 @@ dialog.ficha::backdrop{background:rgba(60,20,40,.35);backdrop-filter:blur(3px)}
       <div class="eyebrow">Tudo o que eu já li</div>
       <h2 id="h-lidos" class="big"><span class="num" id="lh-n"></span> livros e <span class="num" id="lh-p"></span> páginas</h2>
       <p id="lh-sub"></p>
+      <button class="btn-main" data-novo="lidos">+ Terminei um livro</button>
     </section>
     <section aria-labelledby="h-lnum">
       <h2 id="h-lnum">Em números</h2>
@@ -250,7 +271,7 @@ dialog.ficha::backdrop{background:rgba(60,20,40,.35);backdrop-filter:blur(3px)}
       <div class="chart" style="margin-top:16px"><h3>Sagas e séries</h3><div class="series" id="l-series"></div></div>
     </section>
     <section aria-labelledby="h-llista">
-      <div class="sec-head"><h2 id="h-llista">Meus lidos</h2></div>
+      <div class="sec-head"><h2 id="h-llista">Meus lidos</h2><div class="right"><span class="sync" id="sync-l"></span><button class="btn-main btn-add" data-novo="lidos">+ Adicionar livro lido</button></div></div>
       <div class="listbar">
         <label class="field">Buscar<input id="lq" type="search" placeholder="Título, autor ou saga"></label>
         <label class="field">Gênero<select id="ll-genero"></select></label>
@@ -265,6 +286,7 @@ dialog.ficha::backdrop{background:rgba(60,20,40,.35);backdrop-filter:blur(3px)}
       <p class="note">Esta lista veio da minha estante de lidos do Skoob e é separada da estante física: muitos destes livros eu não tenho. As notas são as estrelas que eu dei no Skoob. Os livros da estante física que eu marcar como lidos entram aqui também. Gênero e páginas são aproximados, de edições brasileiras.</p>
     </section>
   </div>
+  <button class="fab" data-novo="atual" aria-label="Adicionar livro">+ Livro</button>
   <dialog class="ficha" id="ficha" aria-labelledby="f-title"></dialog>
 </div>
 
@@ -370,7 +392,7 @@ const byN = n => BOOKS.find(b=>b.n===n);
 function coverHTML(b, opts={}){
   const tag = opts.tag && DEFAULT_STATUS[b.n] ? '<span class="tag">destacado</span>' : "";
   const add = opts.add && assets ? `<button class="add-cover" data-add="${b.n}">${(covers[b.n]||BUNDLED.has(b.n))?"Trocar capa":"+ Foto da capa"}</button>` : "";
-  const src = covers[b.n] || CAPAS[b.n] || null;
+  const src = covers[b.n] || CAPAS[b.n] || capSrc(b.cap);
   if (src) return `<div class="cover"><img src="${esc(src)}" alt="Capa de ${esc(b.t)}" loading="lazy">${tag}${add}</div>`;
   return `<div class="cover" style="background:${color(b.g)}" role="img" aria-label="${esc(b.t)}">
     <div class="deco"></div><span class="orn">${ORN[b.n%ORN.length]}</span>
@@ -393,8 +415,8 @@ function openFicha(n){
       <div class="chips"><span class="chip">${b.p} páginas</span><span class="chip">${LABEL[x]}</span></div>
       ${i.r?`<div class="rating-box"><span class="big num">${i.r.toFixed(2).replace(".",",")}</span>${starsHTML(b,false)}<small>${fmtVotes(i.v)} avaliações de leitores</small>${i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">Ver no Goodreads</a>`:""}</div>`:""}
       <h3 style="font-size:17px;margin-bottom:6px">Sinopse</h3>
-      <p class="syn" style="margin:0">${esc(i.s||"Sinopse não encontrada.")}</p>
-      <div class="acts"><div class="seg" role="group" aria-label="Situação">${["nao","lendo","lido"].map(k=>`<button data-fs="${k}" aria-pressed="${k===x}">${LABEL[k]}</button>`).join("")}</div></div>
+      <p class="syn" style="margin:0">${esc(i.s||(b.mine?"Livro que você adicionou pelo app.":"Sinopse não encontrada."))}</p>
+      <div class="acts"><div class="seg" role="group" aria-label="Situação">${["nao","lendo","lido"].map(k=>`<button data-fs="${k}" aria-pressed="${k===x}">${LABEL[k]}</button>`).join("")}</div>${b.mine?`<button class="btn-soft" data-editar="${b.n}">Editar ou remover</button>`:""}</div>
     </div></div>
     <button class="close" aria-label="Fechar">×</button>`;
   d.querySelector(".close").onclick=()=>d.close();
@@ -528,11 +550,12 @@ const LKEYS = new Set(LBOOKS.map(b=>normT(b.t)));
 const serieName = s => s.replace(/,? ?vol\. ?\d+.*$/i,"").replace(/ \((conto|extra|teatro)\)$/,"").trim();
 function allLidos(){
   const extra = BOOKS.filter(b=>st(b)==="lido"&&!LKEYS.has(normT(b.t))).map(b=>({i:-b.n,t:b.t,a:b.a,r:null,g:b.g,p:b.p,s:b.nota,shelf:b.n}));
-  return [...extra,...LBOOKS];
+  return [...novosLidos(),...extra,...LBOOKS];
 }
 const starTxt = r => r==null ? "" : r.toFixed(1).replace(".",",");
 function lidoCover(b){
   if(b.shelf) return coverHTML(byN(b.shelf));
+  if(b.cap) return `<div class="cover"><img src="${esc(capSrc(b.cap))}" alt="Capa de ${esc(b.t)}" loading="lazy"></div>`;
   if(LCOV.has(b.i)) return `<div class="cover"><img src="lidos/l${b.i}.jpg" alt="Capa de ${esc(b.t)}" loading="lazy"></div>`;
   return `<div class="cover" style="background:${LGEN(b.g)}" role="img" aria-label="${esc(b.t)}"><div class="deco"></div><span class="orn">${ORN[b.i%ORN.length]}</span><div class="ct">${esc(b.t)}</div><div class="ca">${esc(b.a)}</div></div>`;
 }
@@ -548,7 +571,8 @@ function openLido(key){
     <div class="eyebrow">${esc(b.g)}</div><h3 id="f-title">${esc(b.t)}</h3>
     <div class="by">${esc(b.a)}${b.s?" · "+esc(b.s):""}</div>
     <div class="chips"><span class="chip">${b.p} páginas</span><span class="chip">Lido</span></div>
-    <div class="rating-box">${b.r!=null?`<span class="big num">${starTxt(b.r)}</span>${myStars(b.r).replace(/>[\d,]+<\/span>$/,"></span>")}<small>a minha nota no Skoob</small>`:`<small>Sem nota no Skoob</small>`}</div>
+    <div class="rating-box">${b.r!=null?`<span class="big num">${starTxt(b.r)}</span>${myStars(b.r).replace(/>[\d,]+<\/span>$/,"></span>")}<small>${b.mine?"a minha nota":"a minha nota no Skoob"}</small>`:`<small>${b.mine?"Sem nota":"Sem nota no Skoob"}</small>`}</div>
+    ${b.mine?`<div class="acts"><button class="btn-soft" data-editar="${b.i}">Editar ou remover</button></div>`:""}
   </div></div><button class="close" aria-label="Fechar">×</button>`;
   d.querySelector(".close").onclick=()=>d.close();
   if(!d.open) d.showModal();
@@ -596,7 +620,7 @@ function renderLGrid(){
   const cmp={i:(a,b)=>(a.o??a.i)-(b.o??b.i),"i-":(a,b)=>(b.o??b.i)-(a.o??a.i),t:(a,b)=>a.t.localeCompare(b.t,"pt"),a:(a,b)=>a.a.localeCompare(b.a,"pt")||a.t.localeCompare(b.t,"pt"),r:(a,b)=>(b.r??-1)-(a.r??-1)||a.i-b.i,"p-":(a,b)=>b.p-a.p,"p+":(a,b)=>a.p-b.p}[o];
   rows.sort(cmp);
   $("#l-grid").innerHTML=rows.map(b=>`<article class="card">
-    <button class="open" data-lido="${b.i}" aria-label="Ver ficha de ${esc(b.t)}"><div style="position:relative">${lidoCover(b)}${b.shelf?'<span class="tag shelf">da estante</span>':""}</div>
+    <button class="open" data-lido="${b.i}" aria-label="Ver ficha de ${esc(b.t)}"><div style="position:relative">${lidoCover(b)}${b.shelf?'<span class="tag shelf">da estante</span>':""}${b.mine?'<span class="tag mine">novo</span>':""}</div>
     <div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}${b.s?" · "+esc(b.s):""}</div></button>
     <div class="foot"><span class="pg num">${b.p} pág.</span><span class="mine ${b.r==null?"none":""}">${b.r==null?"sem nota":"★ "+starTxt(b.r)}</span></div></article>`).join("") || '<div class="empty">Nenhum livro com esses filtros.</div>';
 }
@@ -615,6 +639,156 @@ function renderLGrid(){
   show(t0==="lidos"?"lidos":"estante");
 })();
 
+// ===== Livros adicionados pelo próprio app (estante ou lidos), sem precisar mexer no código =====
+let NOVOS=[]; // {id, onde:"estante"|"lidos", t, a, g, p, s, r, cap, em}
+const capSrc = c => !c ? null : String(c).startsWith("asset:") ? "/_blob/"+String(c).slice(6) : String(c);
+function numNota(v){ return v==null||v==="" ? null : Math.max(0,Math.min(5,+v)); }
+function applyNovos(){
+  for(let k=BOOKS.length-1;k>=0;k--) if(BOOKS[k].mine) BOOKS.splice(k,1);
+  NOVOS.filter(x=>x.onde==="estante").sort((a,b)=>a.id-b.id).forEach(x=>BOOKS.push({n:x.id,t:String(x.t),a:String(x.a||""),g:String(x.g||"Ficção literária"),p:+x.p||0,nota:String(x.s||""),cap:x.cap||null,mine:true}));
+  const ln=$("#lede-n"); if(ln) ln.textContent=fmt(BOOKS.length);
+  refreshGenres();
+}
+function novosLidos(){
+  return NOVOS.filter(x=>x.onde==="lidos").map(x=>({i:x.id,o:-x.id,t:String(x.t),a:String(x.a||""),r:numNota(x.r),g:String(x.g||"Ficção literária"),p:+x.p||0,s:String(x.s||""),cap:x.cap||null,mine:true}));
+}
+function allGenres(){
+  return [...new Set(Object.keys(GENRES).concat(LBOOKS.map(b=>b.g),BOOKS.map(b=>b.g),NOVOS.map(x=>x.g).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"pt"));
+}
+function refreshGenres(){
+  const keep=(sel,list)=>{const el=$(sel); if(!el) return; const v=el.value; el.innerHTML='<option value="">Todos</option>'+list.map(g=>`<option>${esc(g)}</option>`).join(""); el.value=list.includes(v)?v:"";};
+  const shelf=[...new Set(BOOKS.map(b=>b.g))].sort((a,b)=>a.localeCompare(b,"pt"));
+  keep("#f-genero",shelf); keep("#l-genero",shelf);
+  keep("#ll-genero",[...new Set(LBOOKS.map(b=>b.g).concat(BOOKS.map(b=>b.g),novosLidos().map(b=>b.g)))].sort((a,b)=>a.localeCompare(b,"pt")));
+}
+function findNovo(id){ return NOVOS.find(x=>String(x.id)===String(id)); }
+
+// Formulário de adicionar / editar
+let form=null; // estado do formulário aberto
+function formCoverHTML(){
+  const src=capSrc(form.cap);
+  if(src) return `<div class="cover"><img src="${esc(src)}" alt="Capa escolhida"></div>`;
+  const t=($("#nf-t")&&$("#nf-t").value)||"Título do livro", a=($("#nf-a")&&$("#nf-a").value)||"autor";
+  return `<div class="cover" style="background:${LGEN(($("#nf-g")&&$("#nf-g").value)||"")}"><div class="deco"></div><span class="orn">✿</span><div class="ct">${esc(t)}</div><div class="ca">${esc(a)}</div></div>`;
+}
+function paintFormCover(){ const c=$("#nf-cover"); if(c) c.innerHTML=formCoverHTML(); const rm=$("#nf-nocap"); if(rm) rm.hidden=!form.cap; }
+function openForm(onde, id){
+  const ed=id!=null?findNovo(id):null;
+  form={id:ed?ed.id:null, onde:ed?ed.onde:(onde||"lidos"), cap:ed?ed.cap||null:null, armed:false};
+  const d=$("#ficha");
+  const notas=["","5","4.5","4","3.5","3","2.5","2","1.5","1","0.5"];
+  d.innerHTML=`<form class="ficha-in nf" id="nf" novalidate>
+    <div class="nf-side">
+      <div id="nf-cover"></div>
+      <div class="nf-capbtns">
+        <button type="button" class="btn-soft" id="nf-foto">Usar uma foto</button>
+        ${CAN_SEARCH?`<button type="button" class="btn-soft" id="nf-busca">Buscar capa</button>`:""}
+        <button type="button" class="btn-soft" id="nf-nocap" hidden>Tirar capa</button>
+      </div>
+      <input type="file" id="nf-file" accept="image/*" hidden>
+    </div>
+    <div style="min-width:0">
+      <h3 id="f-title">${ed?"Editar livro":"Adicionar livro"}</h3>
+      <div class="seg nf-onde" role="group" aria-label="Onde guardar" style="margin:12px 0 4px">
+        <button type="button" data-onde="lidos" aria-pressed="${form.onde==="lidos"}">Já li</button>
+        <button type="button" data-onde="estante" aria-pressed="${form.onde==="estante"}">Na estante, ainda não li</button>
+      </div>
+      <div class="nf-grid">
+        <label class="field nf-wide">Título<input id="nf-t" required autocomplete="off" value="${esc(ed?ed.t:"")}"></label>
+        <label class="field nf-wide">Autor<input id="nf-a" autocomplete="off" value="${esc(ed?ed.a||"":"")}"></label>
+        <label class="field">Gênero<input id="nf-g" list="nf-gl" autocomplete="off" placeholder="Escolha ou escreva" value="${esc(ed?ed.g||"":"")}"></label>
+        <label class="field">Páginas<input id="nf-p" type="number" inputmode="numeric" min="0" max="9999" value="${ed&&ed.p?+ed.p:""}"></label>
+        <label class="field nf-wide">Série ou saga (opcional)<input id="nf-s" autocomplete="off" placeholder="Ex.: Corte de espinhos e rosas, vol. 2" value="${esc(ed?ed.s||"":"")}"></label>
+        <label class="field" id="nf-rw">Minha nota<select id="nf-r">${notas.map(v=>`<option value="${v}" ${ed&&ed.r!=null&&String(+ed.r)===v?"selected":""}>${v===""?"Sem nota":"★ "+v.replace(".",",")}</option>`).join("")}</select></label>
+      </div>
+      <datalist id="nf-gl">${allGenres().map(g=>`<option value="${esc(g)}">`).join("")}</datalist>
+      <div id="nf-res" class="nf-res" aria-live="polite"></div>
+      <p class="nf-msg" id="nf-msg">${SAVE_HINT()}</p>
+      <div class="acts">
+        <button type="submit" class="btn-main" id="nf-save">${ed?"Salvar mudanças":"Adicionar ♡"}</button>
+        <button type="button" class="btn-soft" id="nf-cancel">Cancelar</button>
+        ${ed?`<button type="button" class="btn-soft nf-del" id="nf-del">Remover livro</button>`:""}
+      </div>
+    </div>
+  </form><button class="close" aria-label="Fechar">×</button>`;
+  const setOnde=o=>{form.onde=o; d.querySelectorAll("[data-onde]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.onde===o))); $("#nf-rw").hidden=o!=="lidos";};
+  setOnde(form.onde);
+  d.querySelectorAll("[data-onde]").forEach(b=>b.onclick=()=>setOnde(b.dataset.onde));
+  d.querySelector(".close").onclick=()=>d.close();
+  $("#nf-cancel").onclick=()=>d.close();
+  ["#nf-t","#nf-a","#nf-g"].forEach(s=>$(s).addEventListener("input",()=>{if(!form.cap) paintFormCover();}));
+  $("#nf-foto").onclick=()=>{$("#nf-file").value=""; $("#nf-file").click();};
+  $("#nf-file").onchange=async()=>{
+    const f=$("#nf-file").files[0]; if(!f) return;
+    $("#nf-msg").textContent="Preparando a foto…";
+    try{ form.cap=await storePhoto(f); paintFormCover(); $("#nf-msg").textContent="Foto pronta ♡"; }
+    catch(e){ $("#nf-msg").textContent="Não consegui usar essa foto. Tente uma imagem JPG ou PNG."; }
+  };
+  $("#nf-nocap").onclick=()=>{form.cap=null; paintFormCover();};
+  if(CAN_SEARCH) $("#nf-busca").onclick=buscarCapa;
+  if(ed){ $("#nf-del").onclick=async()=>{
+    if(!form.armed){ form.armed=true; $("#nf-del").textContent="Toque de novo para remover"; return; }
+    await removeNovo(ed.id); d.close();
+  };}
+  $("#nf").onsubmit=async e=>{
+    e.preventDefault();
+    const t=$("#nf-t").value.trim();
+    if(!t){ $("#nf-msg").textContent="Escreva pelo menos o título."; $("#nf-t").focus(); return; }
+    const rec={id:form.id||Date.now(), onde:form.onde, t, a:$("#nf-a").value.trim(), g:$("#nf-g").value.trim()||"Ficção literária",
+      p:Math.max(0,parseInt($("#nf-p").value,10)||0), s:$("#nf-s").value.trim(), r:form.onde==="lidos"&&$("#nf-r").value!==""?+$("#nf-r").value:null,
+      cap:form.cap||null, em:(ed&&ed.em)||new Date().toISOString()};
+    $("#nf-save").disabled=true;
+    await saveNovo(rec);
+    d.close();
+    showTab(rec.onde==="lidos"?"lidos":"estante");
+    $(rec.onde==="lidos"?"#sync-l":"#sync").textContent=(ed?"Livro atualizado ♡":"Livro adicionado ♡")+" "+SAVED_WHERE();
+  };
+  paintFormCover();
+  if(!d.open) d.showModal();
+  if(!ed) setTimeout(()=>$("#nf-t").focus(),50);
+}
+async function buscarCapa(){
+  const t=$("#nf-t").value.trim(), a=$("#nf-a").value.trim(), box=$("#nf-res");
+  if(!t){ $("#nf-msg").textContent="Escreva o título primeiro, depois toque em Buscar capa."; return; }
+  box.innerHTML='<p class="nf-msg">Procurando capas…</p>';
+  let res=[];
+  try{
+    const q=encodeURIComponent(`intitle:${t}`+(a?` inauthor:${a}`:""));
+    const j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=16&printType=books`)).json();
+    (j.items||[]).forEach(it=>{const v=it.volumeInfo||{}, im=v.imageLinks||{}; const u=im.thumbnail||im.smallThumbnail; if(u) res.push({img:u.replace(/^http:/,"https:").replace("&edge=curl",""),t:v.title||"",a:(v.authors||[]).join(", "),p:v.pageCount||0,lang:v.language});});
+    res.sort((x,y)=>(y.lang==="pt")-(x.lang==="pt"));
+  }catch(e){}
+  if(res.length<4){
+    try{
+      const j=await (await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}${a?"&author="+encodeURIComponent(a):""}&limit=12&fields=title,author_name,cover_i,number_of_pages_median`)).json();
+      (j.docs||[]).forEach(dc=>{ if(dc.cover_i) res.push({img:`https://covers.openlibrary.org/b/id/${dc.cover_i}-M.jpg`,t:dc.title||"",a:(dc.author_name||[]).join(", "),p:dc.number_of_pages_median||0}); });
+    }catch(e){}
+  }
+  res=res.slice(0,12);
+  if(!res.length){ box.innerHTML='<p class="nf-msg">Não achei capas para esse título. Você pode usar uma foto do seu livro.</p>'; return; }
+  box.innerHTML='<p class="nf-msg">Toque na capa da sua edição:</p><div class="nf-covers">'+res.map((r,k)=>`<button type="button" data-k="${k}" title="${esc(r.t)}${r.a?" · "+esc(r.a):""}${r.p?" · "+r.p+" pág.":""}"><img src="${esc(r.img)}" alt="${esc(r.t)}" loading="lazy"></button>`).join("")+'</div>';
+  box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+    const r=res[+b.dataset.k]; form.cap=r.img; paintFormCover();
+    if(!$("#nf-a").value.trim()&&r.a) $("#nf-a").value=r.a;
+    if(!$("#nf-p").value&&r.p) $("#nf-p").value=r.p;
+    box.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b));
+  });
+}
+function showTab(t){ const b=$("#tab-"+t); if(b) b.click(); }
+document.addEventListener("click",e=>{
+  const nb=e.target.closest("[data-novo]"); if(nb){ e.preventDefault(); openForm(nb.dataset.novo==="atual"?($("#view-lidos").hidden?"estante":"lidos"):nb.dataset.novo); return; }
+  const eb=e.target.closest("[data-editar]"); if(eb){ e.preventDefault(); openForm(null, eb.dataset.editar); }
+});
+
+const CAN_SEARCH=true;
+const SAVE_HINT=()=> userDoc ? "Vai ficar salvo na sua conta Google e aparece em qualquer aparelho." : "Você ainda não entrou com Google: o livro fica salvo só neste aparelho. Toque em “Entrar com Google” lá em cima para ver em todos.";
+const SAVED_WHERE=()=> userDoc ? "na sua conta." : "neste aparelho.";
+const LSN="estante-novos-v1";
+function loadNovos(){try{const v=JSON.parse(localStorage.getItem(LSN)||"[]");return Array.isArray(v)?v:[]}catch{return []}}
+function saveNovosLocal(){try{localStorage.setItem(LSN,JSON.stringify(NOVOS));return true}catch{return false}}
+async function storePhoto(f){ return await shrink(f); }
+async function saveNovo(rec){ NOVOS=NOVOS.filter(x=>x.id!==rec.id).concat(rec); saveNovosLocal(); applyNovos(); renderAll(); await push(); }
+async function removeNovo(id){ NOVOS=NOVOS.filter(x=>x.id!==id); delete status[id]; delete covers[id]; saveNovosLocal(); applyNovos(); renderAll(); await push(); }
 const LS="estante-status-v1", LSC="estante-capas-v1";
 function load(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch{return {}}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -638,9 +812,9 @@ firebase.initializeApp({
 const auth=firebase.auth(), fs=firebase.firestore();
 let userDoc=null, unsub=null;
 async function push(){
-  save(LS,status); save(LSC,covers);
+  save(LS,status); save(LSC,covers); saveNovosLocal();
   if(!userDoc) return;
-  try{ await userDoc.set({status,capas:covers,em:new Date().toISOString()}); $("#sync").textContent="Sincronizado ♡"; }
+  try{ await userDoc.set({status,capas:covers,novos:NOVOS,em:new Date().toISOString()}); $("#sync").textContent="Sincronizado ♡"; }
   catch(e){ $("#sync").textContent="Não consegui sincronizar agora. Fica salvo aqui e tento de novo na próxima mudança."; }
 }
 function setStatus(n,s){ status[n]=s; renderAll(); push(); }
@@ -667,12 +841,15 @@ auth.onAuthStateChanged(u=>{
     const d=snap.data();
     if(first){ first=false;
       if(!d){ push(); return; } // primeira vez: sobe o que já está neste aparelho
+      // livros adicionados neste aparelho antes de entrar: junta com os da conta
+      const remote=Array.isArray(d.novos)?d.novos:[], ids=new Set(remote.map(x=>x.id)), soLocal=NOVOS.filter(x=>!ids.has(x.id));
+      if(soLocal.length){ status=d.status||{}; covers=d.capas||{}; NOVOS=remote.concat(soLocal); applyNovos(); renderAll(); push(); return; }
     }
-    if(d){ status=d.status||{}; covers=d.capas||{}; save(LS,status); save(LSC,covers); renderAll(); $("#sync").textContent="Sincronizado ♡"; }
+    if(d){ status=d.status||{}; covers=d.capas||{}; NOVOS=Array.isArray(d.novos)?d.novos:[]; save(LS,status); save(LSC,covers); saveNovosLocal(); applyNovos(); renderAll(); $("#sync").textContent="Sincronizado ♡"; }
   },e=>{ $("#sync").textContent="Sem acesso ao banco: confira as regras do Firestore."; });
 });
 assets=true;
-status=load(LS); covers=load(LSC); renderAll();
+status=load(LS); covers=load(LSC); NOVOS=loadNovos(); applyNovos(); renderAll();
 $("#sync").textContent="Salvo neste aparelho ♡";
 </script>
 </body></html>
